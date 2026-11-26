@@ -1,0 +1,198 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --bg-primary: #f4f5f8;
+  --bg-secondary: #ffffff;
+  --bg-card: linear-gradient(180deg, #ffffff 0%, #f9fafd 100%);
+  --bg-sunken: #edeff4;
+  --bg-hover: #f4f6fb;
+  --border-subtle: rgba(28, 33, 60, 0.06);
+  --border-default: rgba(28, 33, 60, 0.10);
+  --border-strong: rgba(28, 33, 60, 0.18);
+  --text-primary: #14172b;
+  --text-secondary: #464b66;
+  --text-muted: #7a819a;
+  --text-faint: #a8adc3;
+  --accent: #5b6ff5;
+  --accent-ink: #3b4fdc;
+  --accent-soft: #94a3fb;
+  --accent-light: rgba(91, 111, 245, 0.08);
+  --accent-glow: rgba(91, 111, 245, 0.22);
+  --accent-gradient: linear-gradient(135deg, #6a7dff 0%, #a7b4fd 100%);
+  --atmosphere: radial-gradient(1200px 600px at 12% -10%, rgba(107, 125, 255, 0.12), transparent 60%),
+                radial-gradient(900px 500px at 110% 10%, rgba(232, 71, 107, 0.06), transparent 55%),
+                radial-gradient(700px 500px at 90% 100%, rgba(124, 92, 214, 0.06), transparent 55%);
+  --apricot: #e58a48;
+  --apricot-bg: #fbf1e6;
+  --sky: #2f8cd8;
+  --sky-bg: #e5f0fb;
+  --green: #1b9550;
+  --green-bg: #e3f4e9;
+  --rose: #dc4667;
+  --rose-bg: #fbe7ec;
+  --violet: #7659cf;
+  --violet-bg: #eee7fb;
+  --radius-xl: 22px;
+  --radius-lg: 18px;
+  --radius-md: 14px;
+  --radius-sm: 10px;
+  --shadow-sm: 0 1px 2px rgba(20, 23, 43, 0.04),
+               0 2px 8px -2px rgba(20, 23, 43, 0.06),
+               inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --shadow-md: 0 2px 6px rgba(20, 23, 43, 0.05),
+               0 12px 32px -8px rgba(91, 111, 245, 0.14),
+               inset 0 1px 0 rgba(255, 255, 255, 1);
+  --shadow-lg: 0 16px 40px -16px rgba(20, 23, 43, 0.22),
+               0 48px 80px -24px rgba(20, 23, 43, 0.24);
+  --shadow-glow: 0 6px 18px rgba(91, 111, 245, 0.30);
+  --shadow-glow-hover: 0 10px 26px rgba(91, 111, 245, 0.40);
+  --font-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: 'cv11', 'ss01', 'calt', 'kern';
+  letter-spacing: -0.008em;
+  background-color: var(--bg-primary);
+  background-image: var(--atmosphere);
+  background-attachment: fixed;
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+::selection {
+  background: rgba(91, 111, 245, 0.20);
+  color: var(--text-primary);
+}
+
+h1, h2, h3 {
+  letter-spacing: -0.028em;
+  font-feature-settings: 'cv11', 'ss01', 'kern', 'ss03';
+}
+
+/* Ledger figures: dates, pay and counts have to line up column to column. */
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-soft);
+  outline-offset: 2px;
+  border-radius: inherit;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(76, 110, 245, 0.16);
+  border: 2px solid transparent;
+  background-clip: content-box;
+  border-radius: 8px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(76, 110, 245, 0.32);
+  background-clip: content-box;
+}
+
+input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+  filter: none;
+  cursor: pointer;
+  opacity: 0.5;
+}
+
+select option {
+  background-color: #ffffff;
+  color: var(--text-primary);
+}
+
+.card-hover {
+  transition: box-shadow 0.28s cubic-bezier(0.32, 0.72, 0, 1), border-color 0.2s ease, transform 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--border-default);
+}
+
+/** Bento tile — a card that opts into the keynote look. */
+.tile {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.tile-lg {
+  border-radius: var(--radius-xl);
+}
+
+.hairline {
+  border-color: var(--border-subtle);
+}
+
+.fade-in {
+  animation: fadeIn 0.24s ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.slide-in {
+  animation: slideIn 0.24s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: scale(0.97) translateY(8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.98) translateY(-3px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
