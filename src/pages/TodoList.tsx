@@ -12,6 +12,7 @@ import Icon from '../components/Icon';
 import { useConfirm } from '../components/ConfirmDialog';
 import { useDayTick } from '../hooks/useDayTick';
 import { useRememberedState, useScrollMemory } from '../hooks/useViewMemory';
+import { useIsMobile, useIsTouch } from '../hooks/useMediaQuery';
 
 const TODO_TYPES: TodoType[] = ['assessment', 'written_test', 'interview', 'other'];
 const TODO_STATUSES: TodoStatus[] = ['upcoming', 'completed'];
@@ -26,6 +27,8 @@ const UNDATED = 'undated';
 
 const TodoList: React.FC = () => {
   const navigate = useNavigate();
+  const mobile = useIsMobile();
+  const touch = useIsTouch();
   const [applications, setApplications] = useState<Application[]>(applicationStore.getApplications());
   const [showTodoModal, setShowTodoModal] = useState(false);
   const [editingTodo, setEditingTodo] = useState<(ApplicationTodo & { applicationId: string }) | null>(null);
@@ -130,7 +133,7 @@ const TodoList: React.FC = () => {
   });
 
   const actionStyle: React.CSSProperties = {
-    padding: '4px 10px', borderRadius: '7px', fontSize: '12px', cursor: 'pointer',
+    padding: mobile ? '9px 13px' : '4px 10px', borderRadius: '7px', fontSize: mobile ? '13px' : '12px', cursor: 'pointer',
     background: 'var(--bg-secondary)', border: '1px solid var(--border-default)',
     color: 'var(--text-muted)', transition: 'all 0.15s'
   };
@@ -174,8 +177,11 @@ const TodoList: React.FC = () => {
           </>
         }
         toolbar={
-          <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <div style={{
+            display: 'flex', alignItems: 'center', gap: mobile ? '8px' : '16px', flexWrap: 'wrap',
+            ...(mobile ? { flexDirection: 'column', alignItems: 'stretch' } : null)
+          }}>
+            <div className="chip-row" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
               <span className="eyebrow">类型</span>
               <button onClick={() => setSelectedType(null)} style={allChipStyle(selectedType === null)}>
                 全部
@@ -191,9 +197,9 @@ const TodoList: React.FC = () => {
               })}
             </div>
 
-            <span style={{ width: '1px', height: '18px', background: 'var(--border-default)' }}></span>
+            {!mobile && <span style={{ width: '1px', height: '18px', background: 'var(--border-default)' }}></span>}
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <div className="chip-row" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
               <span className="eyebrow">状态</span>
               <button onClick={() => setSelectedStatus(null)} style={allChipStyle(selectedStatus === null)}>
                 全部
@@ -212,11 +218,11 @@ const TodoList: React.FC = () => {
         }
       />
 
-      <div ref={scrollRef} style={{ flex: 1, overflowY: 'auto', padding: '18px 30px 28px' }}>
+      <div ref={scrollRef} style={{ flex: 1, overflowY: 'auto', padding: mobile ? '14px 12px 20px' : '18px 30px 28px' }}>
         {bannerTodos.length > 0 && (
           <div style={{
             display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap',
-            padding: '14px 18px', marginBottom: '18px',
+            padding: mobile ? '12px 14px' : '14px 18px', marginBottom: mobile ? '14px' : '18px',
             background: isOverdueBanner ? '#fdebef' : '#fdf2e8',
             border: `1px solid ${isOverdueBanner ? '#f8c5d1' : '#f8d8b8'}`,
             borderRadius: 'var(--radius-lg)'
@@ -258,19 +264,19 @@ const TodoList: React.FC = () => {
               const isLate = isPast && hasUnfinished;
 
               return (
-                <section key={dateKey} style={{ display: 'grid', gridTemplateColumns: '64px 1fr', gap: '16px' }}>
-                  <div style={{ paddingTop: '6px', textAlign: 'right' }}>
+                <section key={dateKey} style={{ display: 'grid', gridTemplateColumns: mobile ? 'minmax(0, 1fr)' : '64px 1fr', gap: mobile ? '8px' : '16px' }}>
+                  <div style={mobile ? { display: 'flex', alignItems: 'baseline', gap: '8px', padding: '2px 2px 0' } : { paddingTop: '6px', textAlign: 'right' }}>
                     <div className="num" style={{
-                      fontSize: '24px', fontWeight: '700', letterSpacing: '-0.04em', lineHeight: 1.1,
+                      fontSize: mobile ? '20px' : '24px', fontWeight: '700', letterSpacing: '-0.04em', lineHeight: 1.1,
                       color: isLate ? '#e8476b' : isToday ? 'var(--accent)' : isPast || undated ? 'var(--text-muted)' : 'var(--text-primary)'
                     }}>
                       {date ? `${date.getMonth() + 1}/${date.getDate()}` : '—'}
                     </div>
-                    <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '2px' }}>
+                    <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: mobile ? 0 : '2px' }}>
                       {date ? date.toLocaleDateString('zh-CN', { weekday: 'short' }) : ''}
                     </div>
                     <div style={{
-                      fontSize: '12px', marginTop: '4px',
+                      fontSize: '12px', marginTop: mobile ? 0 : '4px',
                       fontWeight: isLate || isToday ? '700' : '600',
                       color: isLate ? '#e8476b' : isToday ? 'var(--accent)' : isPast || undated ? 'var(--text-muted)' : 'var(--text-secondary)'
                     }}>
@@ -299,8 +305,10 @@ const TodoList: React.FC = () => {
                           className="group card-hover"
                           style={{
                             position: 'relative', display: 'grid',
-                            gridTemplateColumns: '52px minmax(0, 1fr) auto', gap: '14px', alignItems: 'center',
-                            padding: '15px 18px 15px 20px', overflow: 'hidden',
+                            ...(mobile
+                              ? { gridTemplateColumns: 'minmax(0, 1fr) auto', gridTemplateAreas: '"time status" "main main" "actions actions"', gap: '10px 12px', alignItems: 'center', padding: '14px 14px 14px 17px' }
+                              : { gridTemplateColumns: '52px minmax(0, 1fr) auto', gap: '14px', alignItems: 'center', padding: '15px 18px 15px 20px' }),
+                            overflow: 'hidden',
                             background: urgency === 'overdue' ? jar.bgHex : 'var(--bg-secondary)',
                             borderRadius: 'var(--radius-lg)',
                             border: `1px solid ${urgency === 'overdue' ? jar.borderHex : 'var(--border-subtle)'}`,
@@ -312,7 +320,7 @@ const TodoList: React.FC = () => {
                             background: pressing ? jar.hex : isCompleted ? 'var(--border-subtle)' : 'var(--border-default)'
                           }}></span>
 
-                          <div>
+                          <div style={mobile ? { gridArea: 'time', display: 'flex', alignItems: 'baseline', gap: '8px' } : undefined}>
                             <span className={todo.timeUnset ? undefined : 'num'} style={{
                               display: 'block', fontSize: '14px', fontWeight: '700', letterSpacing: '-0.02em',
                               color: isCompleted ? 'var(--text-muted)' : pressing ? jar.hex : 'var(--text-primary)'
@@ -321,7 +329,7 @@ const TodoList: React.FC = () => {
                             </span>
                             {!isCompleted && (
                               <span style={{
-                                display: 'inline-block', marginTop: '3px', borderRadius: '20px',
+                                display: 'inline-block', marginTop: mobile ? 0 : '3px', borderRadius: '20px',
                                 fontSize: '11px', fontWeight: '700',
                                 padding: pressing ? '1px 7px' : '0',
                                 background: pressing ? '#ffffff' : 'transparent',
@@ -332,8 +340,8 @@ const TodoList: React.FC = () => {
                             )}
                           </div>
 
-                          <div style={{ minWidth: 0 }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
+                          <div style={{ minWidth: 0, gridArea: mobile ? 'main' : undefined }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0, flexWrap: mobile ? 'wrap' : 'nowrap' }}>
                               <span style={{
                                 flexShrink: 0, display: 'inline-flex', alignItems: 'center',
                                 fontSize: '12px', fontWeight: '700', padding: '2px 9px',
@@ -345,7 +353,7 @@ const TodoList: React.FC = () => {
                               <span style={{
                                 fontSize: '14px', fontWeight: '600', color: 'var(--text-primary)',
                                 textDecoration: isCompleted ? 'line-through' : 'none',
-                                overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'
+                                overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: mobile ? 'normal' : 'nowrap'
                               }}>
                                 {todo.title}
                               </span>
@@ -360,7 +368,7 @@ const TodoList: React.FC = () => {
                               onClick={() => navigate(`/application/${todo.applicationId}`)}
                               style={{
                                 display: 'flex', alignItems: 'center', gap: '6px', marginTop: '3px',
-                                background: 'none', border: 'none', padding: 0, cursor: 'pointer', maxWidth: '100%'
+                                background: 'none', border: 'none', padding: mobile ? '10px 0' : 0, cursor: 'pointer', maxWidth: '100%'
                               }}
                             >
                               <span style={{ fontSize: '12.5px', fontWeight: '600', color: 'var(--text-primary)', whiteSpace: 'nowrap' }}>
@@ -374,21 +382,24 @@ const TodoList: React.FC = () => {
                             </button>
 
                             {todo.notes && (
-                              <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                              <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: mobile ? 'normal' : 'nowrap' }}>
                                 {todo.notes}
                               </p>
                             )}
                           </div>
 
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+                          <div style={mobile ? { display: 'contents' } : { display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
                             <span style={{
                               fontSize: '12px', fontWeight: '600', padding: '3px 9px', borderRadius: '20px',
-                              background: tone.bgHex, color: tone.hex
+                              background: tone.bgHex, color: tone.hex, gridArea: mobile ? 'status' : undefined
                             }}>
                               {tone.label}
                             </span>
 
-                            <div className="opacity-0 group-hover:opacity-100 transition-opacity" style={{ display: 'flex', gap: '5px' }}>
+                            <div className="opacity-0 group-hover:opacity-100 transition-opacity" style={{
+                              display: 'flex', gap: mobile ? '8px' : '5px', flexWrap: 'wrap',
+                              opacity: touch ? 1 : undefined, gridArea: mobile ? 'actions' : undefined
+                            }}>
                               {!isCompleted ? (
                                 <button onClick={() => handleComplete(todo.applicationId, todo.id)}
                                   style={{ ...actionStyle, color: 'var(--accent-ink)', borderColor: 'var(--border-default)', background: 'var(--accent-light)', fontWeight: '600' }}>

@@ -7,6 +7,7 @@ import { Application, ApplicationStage, STAGE_ORDER } from '../types';
 import { applicationStore } from '../store/useAppStore';
 import { statusConfig, todoTypeConfig, getCompanyAccent, parseDate } from '../utils/helpers';
 import { useDayTick } from '../hooks/useDayTick';
+import { useIsMobile } from '../hooks/useMediaQuery';
 import Icon from '../components/Icon';
 import PageHeader from '../components/PageHeader';
 
@@ -88,14 +89,18 @@ interface TileProps {
   padding?: string;
 }
 
-const Tile: React.FC<TileProps> = ({ title, caption, children, col = 1, row = 1, orb, padding = '20px 22px 16px' }) => (
+const Tile: React.FC<TileProps> = ({ title, caption, children, col = 1, row = 1, orb, padding = '20px 22px 16px' }) => {
+  const mobile = useIsMobile();
+  // Phones get two columns: the hero and every chart span both, the small stat tiles sit side by side.
+  const phoneSpan = title || row > 1 ? 2 : 1;
+  return (
   <section
     className="card-hover"
     style={{
       position: 'relative', overflow: 'hidden',
-      gridColumn: `span ${col}`, gridRow: `span ${row}`,
+      gridColumn: `span ${mobile ? phoneSpan : col}`, gridRow: mobile ? 'auto' : `span ${row}`,
       background: 'var(--bg-card)', border: '1px solid var(--border-subtle)',
-      borderRadius: 'var(--radius-xl)', padding, boxShadow: 'var(--shadow-sm)'
+      borderRadius: 'var(--radius-xl)', padding: mobile ? (row > 1 ? '20px 18px' : '16px') : padding, boxShadow: 'var(--shadow-sm)'
     }}
   >
     {orb && (
@@ -121,7 +126,8 @@ const Tile: React.FC<TileProps> = ({ title, caption, children, col = 1, row = 1,
       {children}
     </div>
   </section>
-);
+  );
+};
 
 const EmptyPanel: React.FC<{ title: string; body: React.ReactNode; action?: React.ReactNode }> = ({ title, body, action }) => (
   <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px' }}>
@@ -149,6 +155,7 @@ const EmptyPanel: React.FC<{ title: string; body: React.ReactNode; action?: Reac
 );
 
 const Analytics: React.FC = () => {
+  const mobile = useIsMobile();
   const [applications, setApplications] = useState<Application[]>(applicationStore.getApplications());
   const [range, setRange] = useState<Range>('all');
 
@@ -208,7 +215,10 @@ const Analytics: React.FC = () => {
 
   const chartDays = Math.max(1, daySpan(chartStart, today));
   const chartStartKey = dayKey(chartStart);
-  const axisInterval = chartDays > 60 ? Math.ceil(chartDays / 12) : chartDays > 30 ? 6 : 3;
+  // About five date labels fit a phone-width chart; the wider ones take more.
+  const axisInterval = mobile
+    ? Math.max(1, Math.ceil(chartDays / 5) - 1)
+    : chartDays > 60 ? Math.ceil(chartDays / 12) : chartDays > 30 ? 6 : 3;
 
   const dailyCounts = useMemo(() => {
     const applied = new Map<string, number>();
@@ -329,7 +339,7 @@ const Analytics: React.FC = () => {
           key={option}
           onClick={() => setRange(option)}
           style={{
-            padding: '6px 13px', borderRadius: '20px', fontSize: '12.5px', fontWeight: '600', cursor: 'pointer',
+            padding: mobile ? '9px 13px' : '6px 13px', borderRadius: '20px', fontSize: '12.5px', fontWeight: '600', cursor: 'pointer',
             border: '1px solid', borderColor: range === option ? 'transparent' : 'var(--border-default)',
             background: range === option ? 'var(--accent-gradient)' : 'transparent',
             color: range === option ? '#ffffff' : 'var(--text-secondary)',
@@ -413,12 +423,12 @@ const Analytics: React.FC = () => {
     <div className="fade-in" style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0, background: 'var(--bg-primary)' }}>
       {header}
 
-      <div style={{ flex: 1, overflowY: 'auto', padding: '22px 30px 32px' }}>
+      <div style={{ flex: 1, overflowY: 'auto', padding: mobile ? '14px 12px 24px' : '22px 30px 32px' }}>
         <div style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(6, minmax(0, 1fr))',
+          gridTemplateColumns: mobile ? 'repeat(2, minmax(0, 1fr))' : 'repeat(6, minmax(0, 1fr))',
           gridAutoRows: 'minmax(96px, auto)',
-          gap: '14px'
+          gap: mobile ? '12px' : '14px'
         }}>
           {/* Hero: the number that matters most, at keynote scale. */}
           <Tile col={2} row={2} orb="radial-gradient(circle, rgba(91,111,245,0.55), transparent 70%)" padding="24px 26px">

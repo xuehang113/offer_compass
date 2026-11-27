@@ -11,6 +11,7 @@ import PageHeader from '../components/PageHeader';
 import Select from '../components/Select';
 import { useConfirm } from '../components/ConfirmDialog';
 import { useRememberedState, useScrollMemory } from '../hooks/useViewMemory';
+import { useIsMobile, useIsTouch } from '../hooks/useMediaQuery';
 
 interface ApplicationListProps {
   onEditApplication: (application: Application) => void;
@@ -29,6 +30,9 @@ const nextStepAt = (application: Application) => {
 };
 
 const ROW_COLUMNS = 'minmax(0, 1.8fr) 108px minmax(0, 1.25fr) 100px minmax(0, 1.35fr) 152px';
+
+/** Phone card: title and status on top, then tags, next step, and applied date beside the actions. */
+const MOBILE_ROW_AREAS = '"pos status" "tags tags" "next next" "date actions"';
 
 const COMPANIES_PER_PAGE = 20;
 
@@ -55,6 +59,8 @@ interface CompanyGroup {
 
 const ApplicationList: React.FC<ApplicationListProps> = ({ onEditApplication }) => {
   const navigate = useNavigate();
+  const mobile = useIsMobile();
+  const touch = useIsTouch();
   const [applications, setApplications] = useState<Application[]>(applicationStore.getApplications());
   const [searchText, setSearchText] = useRememberedState('applications:search', '');
   const [selectedStatuses, setSelectedStatuses] = useRememberedState<ApplicationStatus[]>('applications:statuses', []);
@@ -218,13 +224,13 @@ const ApplicationList: React.FC<ApplicationListProps> = ({ onEditApplication }) 
   };
 
   const rowActionStyle: React.CSSProperties = {
-    padding: '3px 9px', fontSize: '12px', borderRadius: '7px', color: 'var(--text-muted)',
+    padding: mobile ? '10px 14px' : '3px 9px', fontSize: mobile ? '13px' : '12px', borderRadius: '7px', color: 'var(--text-muted)',
     background: 'var(--bg-secondary)', border: '1px solid var(--border-default)',
     cursor: 'pointer', transition: 'all 0.15s', whiteSpace: 'nowrap', flexShrink: 0
   };
 
   const pagerStyle = (active: boolean, disabled = false): React.CSSProperties => ({
-    minWidth: '30px', padding: '5px 10px', fontSize: '12.5px', borderRadius: '8px',
+    minWidth: mobile ? '38px' : '30px', padding: mobile ? '10px 12px' : '5px 10px', fontSize: '12.5px', borderRadius: '8px',
     fontWeight: active ? '700' : '500', whiteSpace: 'nowrap',
     border: `1px solid ${active ? 'transparent' : 'var(--border-default)'}`,
     background: active ? 'var(--accent)' : 'var(--bg-secondary)',
@@ -260,9 +266,10 @@ const ApplicationList: React.FC<ApplicationListProps> = ({ onEditApplication }) 
             onChange={e => setSearchText(e.target.value)}
             placeholder="搜索公司 / 岗位 / 部门"
             style={{
-              width: '210px', background: 'var(--bg-primary)', border: '1px solid var(--border-default)',
-              borderRadius: 'var(--radius-sm)', padding: '7px 12px', color: 'var(--text-primary)',
-              fontSize: '13px', outline: 'none', transition: 'all 0.15s'
+              width: mobile ? 'auto' : '210px', background: 'var(--bg-primary)', border: '1px solid var(--border-default)',
+              borderRadius: 'var(--radius-sm)', padding: mobile ? '10px 12px' : '7px 12px', color: 'var(--text-primary)',
+              fontSize: '13px', outline: 'none', transition: 'all 0.15s',
+              ...(mobile ? { flex: '1 1 140px', minWidth: 0 } : null)
             }}
             onFocus={e => { e.target.style.borderColor = 'var(--accent)'; e.target.style.boxShadow = '0 0 0 3px var(--accent-light)'; }}
             onBlur={e => { e.target.style.borderColor = 'var(--border-default)'; e.target.style.boxShadow = 'none'; }}
@@ -284,7 +291,7 @@ const ApplicationList: React.FC<ApplicationListProps> = ({ onEditApplication }) 
         </>}
         toolbar={
           <div style={{ display: 'flex', flexDirection: 'column', gap: '9px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+            <div className="chip-row" style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
               <span className="eyebrow" style={{ marginRight: '2px' }}>状态</span>
               <button
                 onClick={() => { setSelectedStatuses([]); setLiveOnly(false); }}
@@ -331,7 +338,7 @@ const ApplicationList: React.FC<ApplicationListProps> = ({ onEditApplication }) 
             </div>
 
             {allTags.length > 0 && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+              <div className="chip-row" style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
                 <span className="eyebrow" style={{ marginRight: '2px' }}>标签</span>
                 <button onClick={() => setSelectedTags([])} style={allChipStyle(selectedTags.length === 0)}>
                   全部
@@ -377,13 +384,13 @@ const ApplicationList: React.FC<ApplicationListProps> = ({ onEditApplication }) 
         }
       />
 
-      <div ref={scrollRef} style={{ flex: 1, overflowY: 'auto', padding: '16px 30px 28px' }}>
+      <div ref={scrollRef} style={{ flex: 1, overflowY: 'auto', padding: mobile ? '12px 12px 20px' : '16px 30px 28px' }}>
         {groups.length === 0 ? (
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '96px 0', textAlign: 'center' }}>
             {applications.length === 0 ? (
               <>
                 <p style={{ color: 'var(--text-secondary)', fontWeight: '600', fontSize: '15px' }}>还没有投递记录</p>
-                <p style={{ color: 'var(--text-muted)', fontSize: '13px', marginTop: '5px' }}>点击左侧「新建投递」记录第一个岗位</p>
+                <p style={{ color: 'var(--text-muted)', fontSize: '13px', marginTop: '5px' }}>点击{mobile ? '右上角' : '左侧'}「新建投递」记录第一个岗位</p>
               </>
             ) : (
               <>
@@ -419,17 +426,19 @@ const ApplicationList: React.FC<ApplicationListProps> = ({ onEditApplication }) 
           </div>
         ) : (
           <>
-            <div style={{
-              display: 'grid', gridTemplateColumns: ROW_COLUMNS, gap: '14px', alignItems: 'center',
-              padding: '0 20px 10px'
-            }}>
-              <span className="eyebrow">岗位</span>
-              <span className="eyebrow">投递时间</span>
-              <span className="eyebrow">标签</span>
-              <span className="eyebrow">状态</span>
-              <span className="eyebrow">下一节点</span>
-              <span></span>
-            </div>
+            {!mobile && (
+              <div style={{
+                display: 'grid', gridTemplateColumns: ROW_COLUMNS, gap: '14px', alignItems: 'center',
+                padding: '0 20px 10px'
+              }}>
+                <span className="eyebrow">岗位</span>
+                <span className="eyebrow">投递时间</span>
+                <span className="eyebrow">标签</span>
+                <span className="eyebrow">状态</span>
+                <span className="eyebrow">下一节点</span>
+                <span></span>
+              </div>
+            )}
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               {pageGroups.map(group => {
@@ -458,7 +467,7 @@ const ApplicationList: React.FC<ApplicationListProps> = ({ onEditApplication }) 
                     <header style={{
                       position: 'relative',
                       display: 'flex', alignItems: 'center', gap: '10px',
-                      padding: '13px 20px 12px',
+                      padding: mobile ? '13px 14px 12px' : '13px 20px 12px',
                       borderBottom: '1px solid var(--border-subtle)'
                     }}>
                       <span style={{
@@ -512,8 +521,11 @@ const ApplicationList: React.FC<ApplicationListProps> = ({ onEditApplication }) 
                             setFocusedRowId(current => (current === application.id ? null : current));
                           }}
                           style={{
-                            display: 'grid', gridTemplateColumns: ROW_COLUMNS, gap: '14px', alignItems: 'center',
-                            position: 'relative', padding: '12px 20px', cursor: 'pointer',
+                            display: 'grid', alignItems: 'center',
+                            ...(mobile
+                              ? { gridTemplateColumns: 'minmax(0, 1fr) auto', gridTemplateAreas: MOBILE_ROW_AREAS, gap: '8px 12px', padding: '14px' }
+                              : { gridTemplateColumns: ROW_COLUMNS, gap: '14px', padding: '12px 20px' }),
+                            position: 'relative', cursor: 'pointer',
                             borderTop: index === 0 ? 'none' : '1px solid var(--border-subtle)',
                             opacity: isEnded ? 0.6 : 1, transition: 'background 0.15s, box-shadow 0.15s',
                             outline: 'none',
@@ -523,7 +535,7 @@ const ApplicationList: React.FC<ApplicationListProps> = ({ onEditApplication }) 
                           onMouseEnter={e => { e.currentTarget.style.background = 'var(--bg-hover)'; }}
                           onMouseLeave={e => { e.currentTarget.style.background = isFocused ? 'var(--bg-hover)' : 'transparent'; }}
                         >
-                          <div style={{ minWidth: 0 }}>
+                          <div style={{ minWidth: 0, gridArea: mobile ? 'pos' : undefined }}>
                             <div style={{
                               fontSize: '14.5px', fontWeight: '650', color: 'var(--text-primary)',
                               letterSpacing: '-0.018em',
@@ -547,11 +559,15 @@ const ApplicationList: React.FC<ApplicationListProps> = ({ onEditApplication }) 
                             </div>
                           </div>
 
-                          <span className="num" style={{ fontSize: '12.5px', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
-                            {formatDate(application.appliedAt)}
+                          <span className="num" style={{ fontSize: '12.5px', color: 'var(--text-muted)', whiteSpace: 'nowrap', gridArea: mobile ? 'date' : undefined }}>
+                            {mobile ? '投递于 ' : ''}{formatDate(application.appliedAt)}
                           </span>
 
-                          <div style={{ display: 'flex', gap: '4px', flexWrap: expandedTags.has(application.id) ? 'wrap' : 'nowrap', overflow: 'hidden' }}>
+                          <div style={{
+                            display: mobile && !(application.tags || []).length ? 'none' : 'flex', gap: '4px',
+                            flexWrap: expandedTags.has(application.id) ? 'wrap' : 'nowrap', overflow: 'hidden',
+                            gridArea: mobile ? 'tags' : undefined
+                          }}>
                             {(expandedTags.has(application.id) ? (application.tags || []) : (application.tags || []).slice(0, 2)).map(tag => {
                               const tagColor = getTagColor(tag);
                               return (
@@ -585,13 +601,14 @@ const ApplicationList: React.FC<ApplicationListProps> = ({ onEditApplication }) 
                           <span style={{
                             display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '3px 9px',
                             borderRadius: '20px', fontSize: '12px', fontWeight: '600', whiteSpace: 'nowrap',
-                            background: config.bgHex, color: config.hex, justifySelf: 'start'
+                            background: config.bgHex, color: config.hex,
+                            justifySelf: mobile ? 'end' : 'start', gridArea: mobile ? 'status' : undefined
                           }}>
                             <span style={{ width: '5px', height: '5px', borderRadius: '50%', background: config.hex, flexShrink: 0 }}></span>
                             {config.label}
                           </span>
 
-                          <div style={{ minWidth: 0, display: 'flex', alignItems: 'center', gap: '7px' }}>
+                          <div style={{ minWidth: 0, display: 'flex', alignItems: 'center', gap: '7px', gridArea: mobile ? 'next' : undefined }}>
                             {isEnded ? (
                               <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
                                 {application.status === 'abandoned' ? '已放弃' : '流程已终止'} · 止于{statusConfig[application.currentStage].label}
@@ -627,8 +644,9 @@ const ApplicationList: React.FC<ApplicationListProps> = ({ onEditApplication }) 
                           <div
                             className="opacity-0 group-hover:opacity-100 transition-opacity"
                             style={{
-                              display: 'flex', gap: '4px', justifyContent: 'flex-end',
-                              opacity: isFocused ? 1 : undefined
+                              display: 'flex', gap: mobile ? '6px' : '4px', justifyContent: 'flex-end',
+                              opacity: isFocused || touch ? 1 : undefined,
+                              gridArea: mobile ? 'actions' : undefined
                             }}
                           >
                             <button

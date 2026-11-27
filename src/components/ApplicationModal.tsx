@@ -203,9 +203,9 @@ const ApplicationModal: React.FC<ApplicationModalProps> = ({ onClose, editApplic
   const errorStyle: React.CSSProperties = { color: '#e8476b', fontSize: '11.5px', marginTop: '4px' };
 
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
+    <div className="modal-root" style={{ position: 'fixed', inset: 0, zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
       <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.3)', backdropFilter: 'blur(4px)' }} onClick={requestClose} />
-      <div className="slide-in" role="dialog" aria-modal="true" aria-labelledby="application-modal-title"
+      <div className="slide-in modal-card" role="dialog" aria-modal="true" aria-labelledby="application-modal-title"
         style={{ position: 'relative', width: '100%', maxWidth: '480px', background: 'var(--bg-secondary)', border: '1px solid var(--border-default)', borderRadius: '16px', boxShadow: '0 24px 64px rgba(0,0,0,0.15)', overflow: 'hidden' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '18px 22px', borderBottom: '1px solid var(--border-subtle)' }}>
           <div>
@@ -216,7 +216,7 @@ const ApplicationModal: React.FC<ApplicationModalProps> = ({ onClose, editApplic
               {isEditing ? '修改投递信息' : '记录一条新的求职投递'}
             </p>
           </div>
-          <button type="button" onClick={requestClose} aria-label="关闭"
+          <button type="button" onClick={requestClose} aria-label="关闭" className="modal-close"
             style={{ width: '30px', height: '30px', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '8px', color: 'var(--text-muted)', background: 'none', border: 'none', cursor: 'pointer', transition: 'all 0.15s' }}
             onMouseEnter={e => { e.currentTarget.style.background = 'var(--bg-primary)'; e.currentTarget.style.color = 'var(--text-primary)'; }}
             onMouseLeave={e => { e.currentTarget.style.background = 'none'; e.currentTarget.style.color = 'var(--text-muted)'; }}>
@@ -225,8 +225,8 @@ const ApplicationModal: React.FC<ApplicationModalProps> = ({ onClose, editApplic
         </div>
 
         <form onSubmit={handleSubmit}>
-          <div style={{ padding: '18px 22px', display: 'flex', flexDirection: 'column', gap: '13px', maxHeight: '65vh', overflowY: 'auto' }}>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+          <div className="modal-body" style={{ padding: '18px 22px', display: 'flex', flexDirection: 'column', gap: '13px', maxHeight: '65vh', overflowY: 'auto' }}>
+            <div className="form-grid-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
               <div>
                 <label style={labelStyle}>公司名称 <span style={{ color: '#e8476b' }}>*</span></label>
                 <input ref={firstFieldRef} type="text" value={formData.company} onChange={e => setFormData({ ...formData, company: e.target.value })}
@@ -244,7 +244,7 @@ const ApplicationModal: React.FC<ApplicationModalProps> = ({ onClose, editApplic
               </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+            <div className="form-grid-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
               <div>
                 <label style={labelStyle}>岗位名称</label>
                 <input type="text" value={formData.position} onChange={e => setFormData({ ...formData, position: e.target.value })}
@@ -263,7 +263,7 @@ const ApplicationModal: React.FC<ApplicationModalProps> = ({ onClose, editApplic
               </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+            <div className="form-grid-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
               <div>
                 <label style={labelStyle}>投递时间 <span style={{ color: '#e8476b' }}>*</span></label>
                 <DateField
@@ -304,7 +304,7 @@ const ApplicationModal: React.FC<ApplicationModalProps> = ({ onClose, editApplic
               </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+            <div className="form-grid-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
               <div>
                 <label style={labelStyle}>投递链接</label>
                 <input type="url" value={formData.applyLink}
@@ -353,7 +353,7 @@ const ApplicationModal: React.FC<ApplicationModalProps> = ({ onClose, editApplic
             </div>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '8px', padding: '14px 22px', borderTop: '1px solid var(--border-subtle)' }}>
+          <div className="modal-footer" style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '8px', padding: '14px 22px', borderTop: '1px solid var(--border-subtle)' }}>
             {hasDuplicate && (
               <span style={{ marginRight: 'auto', fontSize: '11.5px', color: 'var(--apricot)' }}>
                 已有同公司同岗位的投递记录

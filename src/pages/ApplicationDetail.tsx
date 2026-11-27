@@ -10,10 +10,13 @@ import TodoModal from '../components/TodoModal';
 import ApplicationModal from '../components/ApplicationModal';
 import { useConfirm } from '../components/ConfirmDialog';
 import { useResumes } from '../store/resumeStore';
+import { useIsMobile, useIsTouch } from '../hooks/useMediaQuery';
 
 const ApplicationDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const mobile = useIsMobile();
+  const touch = useIsTouch();
   const [applications, setApplications] = useState<Application[]>(() => applicationStore.getApplications());
   const [showTodoModal, setShowTodoModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
@@ -174,7 +177,7 @@ const ApplicationDetail: React.FC = () => {
   };
 
   const actionStyle: React.CSSProperties = {
-    padding: '4px 10px', borderRadius: '7px', fontSize: '12px', cursor: 'pointer',
+    padding: mobile ? '10px 14px' : '4px 10px', borderRadius: '7px', fontSize: mobile ? '13px' : '12px', cursor: 'pointer',
     background: 'var(--bg-secondary)', border: '1px solid var(--border-default)',
     color: 'var(--text-muted)', transition: 'all 0.15s'
   };
@@ -188,7 +191,7 @@ const ApplicationDetail: React.FC = () => {
     <div className="fade-in" style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0, overflowY: 'auto', background: 'var(--bg-primary)' }}>
       <div style={{
         position: 'relative', overflow: 'hidden', flexShrink: 0,
-        padding: '20px 30px 26px', background: 'var(--bg-secondary)',
+        padding: mobile ? '10px 14px 18px' : '20px 30px 26px', background: 'var(--bg-secondary)',
         borderBottom: '1px solid var(--border-subtle)'
       }}>
         <span
@@ -202,7 +205,7 @@ const ApplicationDetail: React.FC = () => {
         <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', marginBottom: '14px' }}>
           <button
             onClick={goBack}
-            style={{ fontSize: '13px', color: 'var(--text-muted)', background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
+            style={{ fontSize: mobile ? '14px' : '13px', color: 'var(--text-muted)', background: 'none', border: 'none', cursor: 'pointer', padding: mobile ? '10px 10px 10px 0' : 0 }}
             onMouseEnter={e => (e.currentTarget.style.color = 'var(--accent)')}
             onMouseLeave={e => (e.currentTarget.style.color = 'var(--text-muted)')}
           >
@@ -227,12 +230,12 @@ const ApplicationDetail: React.FC = () => {
             <>
               <span style={{ fontSize: '15px', fontWeight: '650', color: accent, letterSpacing: '-0.02em' }}>{application.company}</span>
               <span style={{ color: 'var(--border-strong)' }}>/</span>
-              <h1 style={{ fontSize: '28px', fontWeight: '700', color: 'var(--text-primary)', letterSpacing: '-0.035em', lineHeight: 1.15 }}>
+              <h1 style={{ fontSize: mobile ? '22px' : '28px', fontWeight: '700', color: 'var(--text-primary)', letterSpacing: '-0.035em', lineHeight: 1.15 }}>
                 {application.position}
               </h1>
             </>
           ) : (
-            <h1 style={{ fontSize: '28px', fontWeight: '700', color: 'var(--text-primary)', letterSpacing: '-0.035em', lineHeight: 1.15 }}>
+            <h1 style={{ fontSize: mobile ? '22px' : '28px', fontWeight: '700', color: 'var(--text-primary)', letterSpacing: '-0.035em', lineHeight: 1.15 }}>
               {application.company}
             </h1>
           )}
@@ -254,7 +257,7 @@ const ApplicationDetail: React.FC = () => {
           <span className="num" style={{ color: 'var(--text-muted)' }}>投递于 {formatDate(application.appliedAt)}</span>
           {application.applyLink && (
             <a href={application.applyLink} target="_blank" rel="noopener noreferrer"
-              style={{ color: 'var(--accent)', fontSize: '12.5px', fontWeight: '600', textDecoration: 'none' }}>
+              style={{ color: 'var(--accent)', fontSize: '12.5px', fontWeight: '600', textDecoration: 'none', display: 'inline-block', padding: mobile ? '10px 0' : 0 }}>
               打开投递链接 ↗
             </a>
           )}
@@ -283,7 +286,7 @@ const ApplicationDetail: React.FC = () => {
         )}
       </div>
 
-      <div style={{ padding: '16px 30px', flexShrink: 0, background: 'var(--bg-secondary)', borderBottom: '1px solid var(--border-subtle)' }}>
+      <div style={{ padding: mobile ? '14px' : '16px 30px', flexShrink: 0, background: 'var(--bg-secondary)', borderBottom: '1px solid var(--border-subtle)' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', marginBottom: '14px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <span className="eyebrow">进度追踪</span>
@@ -311,7 +314,7 @@ const ApplicationDetail: React.FC = () => {
               <button
                 onClick={handleReject}
                 style={{
-                  padding: '5px 14px', borderRadius: 'var(--radius-sm)', fontSize: '12.5px', fontWeight: '500',
+                  padding: mobile ? '10px 14px' : '5px 14px', borderRadius: 'var(--radius-sm)', fontSize: '12.5px', fontWeight: '500',
                   cursor: 'pointer', border: '1px solid var(--border-default)', background: 'transparent',
                   color: 'var(--text-muted)', transition: 'all 0.15s'
                 }}
@@ -323,7 +326,7 @@ const ApplicationDetail: React.FC = () => {
               <button
                 onClick={handleAbandon}
                 style={{
-                  padding: '5px 14px', borderRadius: 'var(--radius-sm)', fontSize: '12.5px', fontWeight: '500',
+                  padding: mobile ? '10px 14px' : '5px 14px', borderRadius: 'var(--radius-sm)', fontSize: '12.5px', fontWeight: '500',
                   cursor: 'pointer', border: '1px solid var(--border-default)', background: 'transparent',
                   color: 'var(--text-muted)', transition: 'all 0.15s'
                 }}
@@ -422,7 +425,7 @@ const ApplicationDetail: React.FC = () => {
         )}
       </div>
 
-      <div style={{ flex: 1, padding: '20px 30px 28px', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 250px', gap: '20px', alignItems: 'start' }}>
+      <div style={{ flex: 1, padding: mobile ? '16px 12px 24px' : '20px 30px 28px', display: 'grid', gridTemplateColumns: mobile ? 'minmax(0, 1fr)' : 'minmax(0, 1fr) 250px', gap: '20px', alignItems: 'start' }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '9px' }}>
@@ -432,7 +435,7 @@ const ApplicationDetail: React.FC = () => {
             <button
               onClick={() => setShowTodoModal(true)}
               style={{
-                padding: '5px 12px', borderRadius: 'var(--radius-sm)', fontSize: '12.5px', fontWeight: '600',
+                padding: mobile ? '10px 14px' : '5px 12px', borderRadius: 'var(--radius-sm)', fontSize: '12.5px', fontWeight: '600',
                 color: 'var(--accent)', background: 'var(--accent-light)', border: 'none', cursor: 'pointer'
               }}
             >
@@ -465,9 +468,11 @@ const ApplicationDetail: React.FC = () => {
                     key={todo.id}
                     className="group"
                     style={{
-                      position: 'relative', display: 'grid', gridTemplateColumns: '86px minmax(0, 1fr) auto',
-                      gap: '14px', alignItems: 'center', overflow: 'hidden',
-                      padding: '11px 14px 11px 17px',
+                      position: 'relative', display: 'grid',
+                      ...(mobile
+                        ? { gridTemplateColumns: 'minmax(0, 1fr) auto', gridTemplateAreas: '"time status" "main main" "actions actions"', gap: '8px 12px', alignItems: 'center', padding: '13px 14px 13px 17px' }
+                        : { gridTemplateColumns: '86px minmax(0, 1fr) auto', gap: '14px', alignItems: 'center', padding: '11px 14px 11px 17px' }),
+                      overflow: 'hidden',
                       background: pressing ? jar.bgHex : 'var(--bg-secondary)',
                       border: `1px solid ${pressing ? jar.borderHex : 'var(--border-subtle)'}`,
                       borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-sm)',
@@ -479,7 +484,7 @@ const ApplicationDetail: React.FC = () => {
                       background: isCompleted ? 'var(--border-strong)' : typeConfig.hex
                     }}></span>
 
-                    <div>
+                    <div style={mobile ? { gridArea: 'time', display: 'flex', alignItems: 'baseline', gap: '8px' } : undefined}>
                       <div className="num" style={{ fontSize: '13.5px', fontWeight: '700', color: isCompleted ? 'var(--text-muted)' : 'var(--text-primary)', letterSpacing: '-0.02em' }}>
                         {formatMonthDay(todo.scheduledAt)}
                       </div>
@@ -488,12 +493,12 @@ const ApplicationDetail: React.FC = () => {
                       </div>
                     </div>
 
-                    <div style={{ minWidth: 0 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
+                    <div style={{ minWidth: 0, gridArea: mobile ? 'main' : undefined }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0, flexWrap: mobile ? 'wrap' : 'nowrap' }}>
                         <span style={{
                           fontSize: '14px', fontWeight: '600', color: 'var(--text-primary)',
                           textDecoration: isCompleted ? 'line-through' : 'none',
-                          overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'
+                          overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: mobile ? 'normal' : 'nowrap'
                         }}>
                           {todo.title}
                         </span>
@@ -533,14 +538,17 @@ const ApplicationDetail: React.FC = () => {
                       )}
                     </div>
 
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <div style={mobile ? { display: 'contents' } : { display: 'flex', alignItems: 'center', gap: '6px' }}>
                       <span style={{
                         fontSize: '12px', fontWeight: '600', padding: '3px 9px', borderRadius: '20px',
-                        background: tone.bgHex, color: tone.hex
+                        background: tone.bgHex, color: tone.hex, gridArea: mobile ? 'status' : undefined
                       }}>
                         {tone.label}
                       </span>
-                      <div className="opacity-0 group-hover:opacity-100 transition-opacity" style={{ display: 'flex', gap: '5px' }}>
+                      <div className="opacity-0 group-hover:opacity-100 transition-opacity" style={{
+                        display: 'flex', gap: mobile ? '8px' : '5px', flexWrap: 'wrap',
+                        opacity: touch ? 1 : undefined, gridArea: mobile ? 'actions' : undefined
+                      }}>
                         {!isCompleted ? (
                           <button onClick={() => handleComplete(todo.id)}
                             style={{ ...actionStyle, color: 'var(--accent-ink)', borderColor: 'var(--border-default)', background: 'var(--accent-light)', fontWeight: '600' }}>

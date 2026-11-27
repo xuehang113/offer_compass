@@ -245,10 +245,10 @@ const TodoModal: React.FC<TodoModalProps> = ({ applications, onClose, defaultApp
   const hintStyle: React.CSSProperties = { color: 'var(--text-muted)', fontSize: '11.5px', marginTop: '5px' };
 
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
+    <div className="modal-root" style={{ position: 'fixed', inset: 0, zIndex: 50, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
       <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.3)', backdropFilter: 'blur(4px)' }} onClick={() => { void requestClose(); }} />
       <div
-        className="slide-in"
+        className="slide-in modal-card"
         role="dialog"
         aria-modal="true"
         aria-labelledby="todo-modal-title"
@@ -263,6 +263,8 @@ const TodoModal: React.FC<TodoModalProps> = ({ applications, onClose, defaultApp
           </div>
           <button
             type="button"
+            aria-label="关闭"
+            className="modal-close"
             onClick={() => { void requestClose(); }}
             style={{ width: '30px', height: '30px', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '8px', color: 'var(--text-muted)', background: 'none', border: 'none', cursor: 'pointer', transition: 'all 0.15s' }}
             onMouseEnter={e => { e.currentTarget.style.background = 'var(--bg-primary)'; e.currentTarget.style.color = 'var(--text-primary)'; }}
@@ -273,7 +275,7 @@ const TodoModal: React.FC<TodoModalProps> = ({ applications, onClose, defaultApp
         </div>
 
         <form onSubmit={handleSubmit}>
-          <div style={{ padding: '18px 22px', display: 'flex', flexDirection: 'column', gap: '14px', maxHeight: '60vh', overflowY: 'auto' }}>
+          <div className="modal-body" style={{ padding: '18px 22px', display: 'flex', flexDirection: 'column', gap: '14px', maxHeight: '60vh', overflowY: 'auto' }}>
             <div>
               <label style={labelStyle}>关联投递 <span style={{ color: '#e8476b' }}>*</span></label>
               <Select
@@ -334,7 +336,7 @@ const TodoModal: React.FC<TodoModalProps> = ({ applications, onClose, defaultApp
               </div>
             )}
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+            <div className="form-grid-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
               <div>
                 <label style={labelStyle}>标题 <span style={{ color: '#e8476b' }}>*</span></label>
                 <input
@@ -423,7 +425,7 @@ const TodoModal: React.FC<TodoModalProps> = ({ applications, onClose, defaultApp
             </div>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '8px', padding: '14px 22px', borderTop: '1px solid var(--border-subtle)' }}>
+          <div className="modal-footer" style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '8px', padding: '14px 22px', borderTop: '1px solid var(--border-subtle)' }}>
             <button
               type="button"
               onClick={() => { void requestClose(); }}

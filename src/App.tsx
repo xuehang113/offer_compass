@@ -50,10 +50,10 @@ const App: React.FC = () => {
 
   return (
     <HashRouter>
-      <div style={{ display: 'flex', height: '100vh', background: 'var(--bg-primary)', overflow: 'hidden' }}>
+      <div className="app-shell">
         <Sidebar onNewApplication={() => setShowApplicationModal(true)} />
 
-        <main style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, overflow: 'hidden' }}>
+        <main className="app-main">
           <ErrorBoundary>
             <Routes>
               <Route path="/" element={<ApplicationList onEditApplication={handleEditApplication} />} />

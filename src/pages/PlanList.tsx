@@ -7,6 +7,7 @@ import Icon from '../components/Icon';
 import ApplicationModal from '../components/ApplicationModal';
 import { useConfirm } from '../components/ConfirmDialog';
 import { useRememberedState, useScrollMemory } from '../hooks/useViewMemory';
+import { useIsMobile, useIsTouch } from '../hooks/useMediaQuery';
 
 type PlanFilter = 'all' | 'pending' | 'done';
 
@@ -23,6 +24,8 @@ interface EditDraft {
 
 const PlanList: React.FC = () => {
   const plans = usePlans();
+  const mobile = useIsMobile();
+  const touch = useIsTouch();
   const { confirm, dialog } = useConfirm();
 
   const [filter, setFilter] = useRememberedState<PlanFilter>('plans:filter', 'all');
@@ -44,7 +47,7 @@ const PlanList: React.FC = () => {
 
   const [hoverRowId, setHoverRowId] = useState<string | null>(null);
   const [focusRowId, setFocusRowId] = useState<string | null>(null);
-  const actionsVisible = (id: string) => hoverRowId === id || focusRowId === id;
+  const actionsVisible = (id: string) => touch || hoverRowId === id || focusRowId === id;
 
   const pending = plans.filter(plan => !plan.done)
     .sort((a, b) => timeValue(b.createdAt) - timeValue(a.createdAt));
@@ -194,7 +197,7 @@ const PlanList: React.FC = () => {
   });
 
   const actionStyle: React.CSSProperties = {
-    padding: '4px 10px', borderRadius: '7px', fontSize: '12px', cursor: 'pointer',
+    padding: mobile ? '9px 14px' : '4px 10px', borderRadius: '7px', fontSize: mobile ? '13px' : '12px', cursor: 'pointer',
     background: 'var(--bg-secondary)', border: '1px solid var(--border-default)',
     color: 'var(--text-muted)', transition: 'all 0.15s'
   };
@@ -266,12 +269,12 @@ const PlanList: React.FC = () => {
       style={{
         ...cardBase, borderColor: 'var(--border-default)',
         display: 'grid', gridTemplateColumns: '20px minmax(0, 1fr)', gap: '13px',
-        alignItems: 'start', padding: '14px 18px 14px 16px'
+        alignItems: 'start', padding: mobile ? '14px' : '14px 18px 14px 16px'
       }}
     >
       <span aria-hidden="true" style={{ ...dashedCircleStyle, marginTop: '7px' }} />
       <div style={{ display: 'flex', flexDirection: 'column', gap: '9px', minWidth: 0 }}>
-        <div style={{ display: 'flex', gap: '9px' }}>
+        <div style={{ display: 'flex', gap: '9px', flexDirection: mobile ? 'column' : 'row' }}>
           <input
             autoFocus
             type="text"
@@ -279,7 +282,7 @@ const PlanList: React.FC = () => {
             onChange={event => patchEdit({ company: event.target.value }, 'company')}
             placeholder="公司"
             aria-label="公司"
-            style={{ ...inputStyle(!!editErrors.company), flex: '0 0 34%' }}
+            style={{ ...inputStyle(!!editErrors.company), flex: mobile ? '1 1 auto' : '0 0 34%' }}
           />
           <input
             type="text"
@@ -306,7 +309,7 @@ const PlanList: React.FC = () => {
             type="button"
             onClick={() => { void requestCancelEdit(); }}
             style={{
-              padding: '6px 14px', borderRadius: '8px', color: 'var(--text-secondary)',
+              padding: mobile ? '10px 18px' : '6px 14px', borderRadius: '8px', color: 'var(--text-secondary)',
               background: 'none', border: '1px solid var(--border-default)', cursor: 'pointer',
               fontSize: '13px', fontWeight: '500', transition: 'all 0.15s', fontFamily: 'inherit'
             }}
@@ -318,7 +321,7 @@ const PlanList: React.FC = () => {
           <button
             type="submit"
             style={{
-              padding: '6px 16px', borderRadius: '8px', background: 'var(--accent)', color: '#ffffff',
+              padding: mobile ? '10px 20px' : '6px 16px', borderRadius: '8px', background: 'var(--accent)', color: '#ffffff',
               fontSize: '13px', fontWeight: '600', border: 'none', cursor: 'pointer',
               boxShadow: '0 2px 8px rgba(47,107,255,0.28)', transition: 'all 0.15s', fontFamily: 'inherit'
             }}
@@ -352,8 +355,10 @@ const PlanList: React.FC = () => {
         }}
         style={{
           ...cardBase,
-          display: 'grid', gridTemplateColumns: ROW_COLUMNS, gap: '13px', alignItems: 'center',
-          padding: '13px 18px 13px 16px',
+          display: 'grid',
+          ...(mobile
+            ? { gridTemplateColumns: '20px minmax(0, 1fr)', gridTemplateAreas: '"check main" ". actions"', gap: '10px 12px', alignItems: 'start', padding: '14px' }
+            : { gridTemplateColumns: ROW_COLUMNS, gap: '13px', alignItems: 'center', padding: '13px 18px 13px 16px' }),
           opacity: plan.done ? 0.68 : 1,
           transition: 'opacity 0.2s'
         }}
@@ -361,10 +366,11 @@ const PlanList: React.FC = () => {
         <button
           type="button"
           role="checkbox"
+          className="touch-hit"
           aria-checked={plan.done}
           aria-label={`${plan.done ? '取消完成' : '标记完成'}：${plan.company}${plan.position ? ` ${plan.position}` : ''}`}
           onClick={() => planStore.togglePlan(plan.id)}
-          style={checkboxStyle(plan.done)}
+          style={{ ...checkboxStyle(plan.done), gridArea: mobile ? 'check' : undefined, marginTop: mobile ? '2px' : undefined }}
           onMouseEnter={event => {
             if (plan.done) return;
             event.currentTarget.style.borderColor = 'var(--accent)';
@@ -386,13 +392,13 @@ const PlanList: React.FC = () => {
           )}
         </button>
 
-        <div style={{ minWidth: 0 }}>
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: '7px', minWidth: 0 }}>
+        <div style={{ minWidth: 0, gridArea: mobile ? 'main' : undefined }}>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: '7px', minWidth: 0, flexWrap: mobile ? 'wrap' : 'nowrap' }}>
             <span style={{
               ...strike,
               fontSize: '14px', fontWeight: '650', color: 'var(--text-primary)',
-              whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
-              flexShrink: 0, maxWidth: '42%'
+              whiteSpace: mobile ? 'normal' : 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+              flexShrink: mobile ? 1 : 0, maxWidth: mobile ? '100%' : '42%'
             }}>
               {plan.company}
             </span>
@@ -401,7 +407,7 @@ const PlanList: React.FC = () => {
               <span style={{
                 ...strike,
                 fontSize: '13.5px', color: 'var(--text-secondary)',
-                whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'
+                whiteSpace: mobile ? 'normal' : 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'
               }}>
                 {plan.position}
               </span>
@@ -419,7 +425,7 @@ const PlanList: React.FC = () => {
 
         <div
           style={{
-            display: 'flex', gap: '5px',
+            display: 'flex', gap: mobile ? '8px' : '5px', gridArea: mobile ? 'actions' : undefined, flexWrap: 'wrap',
             opacity: actionsVisible(plan.id) ? 1 : 0,
             pointerEvents: actionsVisible(plan.id) ? 'auto' : 'none',
             transition: 'opacity 0.15s'
@@ -483,7 +489,7 @@ const PlanList: React.FC = () => {
           <span className="num" style={{ color: '#1f9d55', fontWeight: '700' }}>{completed.length}</span> 项已完成
         </>}
         toolbar={
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+          <div className="chip-row" style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
             <span className="eyebrow">显示</span>
             <button onClick={() => setFilter('all')} style={allChipStyle(filter === 'all')}>全部</button>
             {TONED_FILTERS.map(item => (
@@ -499,7 +505,7 @@ const PlanList: React.FC = () => {
         }
       />
 
-      <div ref={scrollRef} style={{ flex: 1, overflowY: 'auto', padding: '18px 30px 28px' }}>
+      <div ref={scrollRef} style={{ flex: 1, overflowY: 'auto', padding: mobile ? '14px 12px 20px' : '18px 30px 28px' }}>
         <form
           onSubmit={event => { event.preventDefault(); addDraft(); }}
           onFocus={() => setComposerActive(true)}
@@ -516,15 +522,20 @@ const PlanList: React.FC = () => {
         >
           <div style={{
             ...cardBase,
-            display: 'grid', gridTemplateColumns: ROW_COLUMNS, gap: '13px', alignItems: 'center',
-            padding: '13px 18px 13px 16px',
+            display: 'grid',
+            ...(mobile
+              ? { gridTemplateColumns: '20px minmax(0, 1fr)', gridTemplateAreas: '"circle inputs" ". submit"', gap: '10px 12px', alignItems: 'start', padding: '14px' }
+              : { gridTemplateColumns: ROW_COLUMNS, gap: '13px', alignItems: 'center', padding: '13px 18px 13px 16px' }),
             borderColor: composerActive ? 'var(--accent)' : 'var(--border-subtle)',
             boxShadow: composerActive ? '0 0 0 3px var(--accent-glow)' : 'var(--shadow-sm)',
             transition: 'border-color 0.15s, box-shadow 0.15s'
           }}>
-            <span aria-hidden="true" style={dashedCircleStyle} />
+            <span aria-hidden="true" style={{ ...dashedCircleStyle, gridArea: mobile ? 'circle' : undefined, marginTop: mobile ? '10px' : undefined }} />
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
+            <div style={{
+              display: 'flex', minWidth: 0, gridArea: mobile ? 'inputs' : undefined,
+              ...(mobile ? { flexDirection: 'column', gap: '2px' } : { alignItems: 'center', gap: '12px' })
+            }}>
               <input
                 ref={companyRef}
                 type="text"
@@ -538,9 +549,9 @@ const PlanList: React.FC = () => {
                 }}
                 placeholder="公司"
                 aria-label="计划投递的公司"
-                style={{ ...bareInputStyle, flex: '0 0 30%', fontWeight: '600' }}
+                style={{ ...bareInputStyle, ...(mobile ? { padding: '8px 0' } : { flex: '0 0 30%' }), fontWeight: '600' }}
               />
-              <span style={{ width: '1px', height: '18px', background: 'var(--border-default)', flexShrink: 0 }} />
+              <span style={{ width: mobile ? '100%' : '1px', height: mobile ? '1px' : '18px', background: 'var(--border-default)', flexShrink: 0 }} />
               <input
                 ref={positionRef}
                 type="text"
@@ -555,7 +566,7 @@ const PlanList: React.FC = () => {
                 }}
                 placeholder="岗位（可不填），回车记下"
                 aria-label="计划投递的岗位"
-                style={{ ...bareInputStyle, flex: 1 }}
+                style={{ ...bareInputStyle, ...(mobile ? { padding: '8px 0' } : { flex: 1 }) }}
               />
             </div>
 
@@ -564,7 +575,8 @@ const PlanList: React.FC = () => {
               disabled={!draftReady}
               style={{
                 display: 'inline-flex', alignItems: 'center', gap: '6px',
-                padding: '7px 15px', borderRadius: 'var(--radius-sm)',
+                padding: mobile ? '11px 15px' : '7px 15px', borderRadius: 'var(--radius-sm)',
+                ...(mobile ? { gridArea: 'submit', justifyContent: 'center' } : null),
                 background: 'var(--accent-gradient)', color: '#ffffff',
                 fontSize: '13px', fontWeight: '600', border: 'none',
                 cursor: draftReady ? 'pointer' : 'not-allowed',
@@ -645,7 +657,7 @@ const PlanList: React.FC = () => {
                     onClick={() => { void handleClearCompleted(); }}
                     style={{
                       fontSize: '12.5px', color: 'var(--text-muted)', background: 'none',
-                      border: 'none', cursor: 'pointer', padding: '0 2px', transition: 'color 0.15s',
+                      border: 'none', cursor: 'pointer', padding: mobile ? '8px 6px' : '0 2px', transition: 'color 0.15s',
                       fontFamily: 'inherit'
                     }}
                     onMouseEnter={event => { event.currentTarget.style.color = '#e8476b'; }}

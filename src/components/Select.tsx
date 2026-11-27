@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { CaretGlyph, panelStyle, triggerStyle, usePopover } from './Popover';
+import { CaretGlyph, panelStyle, triggerStyle, usePopover, isPhone, SheetBackdrop } from './Popover';
 
 export interface SelectOption {
   value: string;
@@ -95,6 +95,7 @@ const Select: React.FC<SelectProps> = ({
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={ariaLabel}
+        className="field-trigger"
         style={triggerStyle(open, invalid, compact)}
       >
         <span style={{
@@ -113,13 +114,15 @@ const Select: React.FC<SelectProps> = ({
       </button>
 
       {open && rect && createPortal(
+        <>
+        <SheetBackdrop />
         <div
           ref={panelRef}
           role="listbox"
           aria-label={ariaLabel}
-          style={{ ...panelStyle(rect, width, MAX_PANEL_HEIGHT), padding: '6px' }}
+          style={{ ...panelStyle(rect, width, MAX_PANEL_HEIGHT), ...(isPhone() ? null : { padding: '6px' }) }}
         >
-          <div ref={listRef} style={{ maxHeight: `${MAX_PANEL_HEIGHT - 12}px`, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '1px' }}>
+          <div ref={listRef} style={{ maxHeight: isPhone() ? '56vh' : `${MAX_PANEL_HEIGHT - 12}px`, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '1px' }}>
             {options.map((option, index) => {
               const isSelected = option.value === value;
               const isActive = index === active;
@@ -128,6 +131,7 @@ const Select: React.FC<SelectProps> = ({
                   key={option.value || `empty-${index}`}
                   type="button"
                   role="option"
+                  className="field-option"
                   aria-selected={isSelected}
                   data-selected={isSelected ? '1' : '0'}
                   disabled={option.disabled}
@@ -169,7 +173,8 @@ const Select: React.FC<SelectProps> = ({
               );
             })}
           </div>
-        </div>,
+        </div>
+        </>,
         document.body
       )}
     </>

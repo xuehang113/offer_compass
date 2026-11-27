@@ -15,6 +15,7 @@ import PageHeader from '../components/PageHeader';
 import { useConfirm } from '../components/ConfirmDialog';
 import Select from '../components/Select';
 import { useScrollMemory } from '../hooks/useViewMemory';
+import { useIsMobile, useIsTouch } from '../hooks/useMediaQuery';
 
 type Mode = 'manage' | 'compare';
 type Side = 'left' | 'right';
@@ -35,6 +36,7 @@ const dropHintStyle: React.CSSProperties = {
 
 const PdfFrame: React.FC<{ resumeId: string | null; empty: string }> = ({ resumeId, empty }) => {
   const { url, error, loading } = useResumePreview(resumeId);
+  const mobile = useIsMobile();
 
   if (!resumeId) {
     return <div style={frameMessageStyle}>{empty}</div>;
@@ -60,12 +62,32 @@ const PdfFrame: React.FC<{ resumeId: string | null; empty: string }> = ({ resume
     return <div style={frameMessageStyle}>正在载入…</div>;
   }
 
-  return (
+  const frame = (
     <iframe
       title="简历预览"
       src={`${url}#navpanes=0&view=FitH`}
       style={{ flex: 1, width: '100%', border: 'none', background: 'var(--bg-sunken)' }}
     />
+  );
+  if (!mobile) return frame;
+
+  // Phone browsers often show only the first page inside an iframe; their own viewer shows all of it.
+  return (
+    <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+      {frame}
+      <a
+        href={url}
+        target="_blank"
+        rel="noopener noreferrer"
+        style={{
+          flexShrink: 0, padding: '12px', textAlign: 'center', fontSize: '13.5px', fontWeight: '600',
+          color: 'var(--accent)', textDecoration: 'none', background: 'var(--bg-secondary)',
+          borderTop: '1px solid var(--border-subtle)'
+        }}
+      >
+        在新标签页打开 PDF ↗
+      </a>
+    </div>
   );
 };
 
@@ -176,6 +198,8 @@ const ResumeFormDialog: React.FC<ResumeFormDialogProps> = ({
 
 const ResumeManager: React.FC = () => {
   const resumes = useResumes();
+  const mobile = useIsMobile();
+  const touch = useIsTouch();
   const fileInput = useRef<HTMLInputElement>(null);
   const dragDepth = useRef(0);
   const savingRef = useRef(false);
@@ -351,14 +375,14 @@ const ResumeManager: React.FC = () => {
   };
 
   const tabStyle = (active: boolean): React.CSSProperties => ({
-    padding: '5px 14px', borderRadius: '20px', fontSize: '12.5px', fontWeight: '600', cursor: 'pointer',
+    padding: mobile ? '9px 14px' : '5px 14px', borderRadius: '20px', fontSize: '12.5px', fontWeight: '600', cursor: 'pointer',
     border: '1px solid', borderColor: active ? 'transparent' : 'var(--border-default)',
     background: active ? 'var(--accent)' : 'transparent',
     color: active ? '#ffffff' : 'var(--text-secondary)', transition: 'all 0.15s'
   });
 
   const actionStyle: React.CSSProperties = {
-    padding: '3px 9px', borderRadius: '7px', fontSize: '12px', cursor: 'pointer',
+    padding: mobile ? '9px 13px' : '3px 9px', borderRadius: '7px', fontSize: mobile ? '13px' : '12px', cursor: 'pointer',
     background: 'var(--bg-secondary)', border: '1px solid var(--border-default)',
     color: 'var(--text-muted)', transition: 'all 0.15s'
   };
@@ -398,7 +422,7 @@ const ResumeManager: React.FC = () => {
             disabled={saving}
             style={{
               display: 'inline-flex', alignItems: 'center', gap: '6px',
-              padding: '8px 16px', borderRadius: 'var(--radius-sm)', background: 'var(--accent-gradient)',
+              padding: mobile ? '10px 14px' : '8px 16px', borderRadius: 'var(--radius-sm)', background: 'var(--accent-gradient)',
               color: '#ffffff', fontSize: '13px', fontWeight: '600', border: 'none',
               cursor: saving ? 'not-allowed' : 'pointer', opacity: saving ? 0.7 : 1,
               boxShadow: 'var(--shadow-glow)', transition: 'all 0.18s'
@@ -424,9 +448,9 @@ const ResumeManager: React.FC = () => {
 
       {mode === 'manage' ? (
         resumes.length === 0 ? (
-          <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px' }}>
+          <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: mobile ? '16px' : '40px' }}>
             <div style={{
-              width: '100%', maxWidth: '460px', textAlign: 'center', padding: '48px 40px',
+              width: '100%', maxWidth: '460px', textAlign: 'center', padding: mobile ? '36px 20px' : '48px 40px',
               border: `1.5px dashed ${dragging ? 'var(--accent)' : 'var(--border-default)'}`,
               borderRadius: 'var(--radius-lg)',
               background: dragging ? 'var(--accent-light)' : 'var(--bg-secondary)',
@@ -464,8 +488,18 @@ const ResumeManager: React.FC = () => {
             </div>
           </div>
         ) : (
-        <div style={{ flex: 1, display: 'grid', gridTemplateColumns: 'minmax(0, 380px) minmax(0, 1fr)', minHeight: 0 }}>
-          <div ref={listScrollRef} style={{ overflowY: 'auto', padding: '16px 20px 24px', borderRight: '1px solid var(--border-subtle)' }}>
+        <div
+          ref={mobile ? listScrollRef : undefined}
+          style={mobile
+            ? { flex: 1, minHeight: 0, overflowY: 'auto' }
+            : { flex: 1, display: 'grid', gridTemplateColumns: 'minmax(0, 380px) minmax(0, 1fr)', minHeight: 0 }}
+        >
+          <div
+            ref={mobile ? undefined : listScrollRef}
+            style={mobile
+              ? { padding: '12px 12px 8px' }
+              : { overflowY: 'auto', padding: '16px 20px 24px', borderRight: '1px solid var(--border-subtle)' }}
+          >
             <div style={{ display: 'flex', flexDirection: 'column', gap: '9px' }}>
               {(dragging || saving) && (
                 <div style={dropHintStyle}>
@@ -520,7 +554,7 @@ const ResumeManager: React.FC = () => {
                           </span>
                           {resume.isCurrent && (
                             <span style={{
-                              flexShrink: 0, fontSize: '10.5px', fontWeight: '600', padding: '1px 8px',
+                              flexShrink: 0, fontSize: '11px', fontWeight: '600', padding: '1px 8px',
                               borderRadius: '20px', color: '#1f9d55', background: '#e8f7ee'
                             }}>
                               在用
@@ -541,7 +575,7 @@ const ResumeManager: React.FC = () => {
                       </div>
                     </div>
 
-                    <div className="opacity-0 group-hover:opacity-100 transition-opacity" style={{ display: 'flex', flexWrap: 'wrap', gap: '5px', marginTop: '11px' }}>
+                    <div className="opacity-0 group-hover:opacity-100 transition-opacity" style={{ display: 'flex', flexWrap: 'wrap', gap: mobile ? '8px' : '5px', marginTop: '11px', opacity: touch ? 1 : undefined }}>
                       {!resume.isCurrent && (
                         <button onClick={event => { event.stopPropagation(); handleSetCurrent(resume.id); }}
                           disabled={isBusy}
@@ -571,7 +605,7 @@ const ResumeManager: React.FC = () => {
             </div>
           </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0, minHeight: 0, padding: '16px 20px', gap: '10px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0, minHeight: 0, padding: mobile ? '8px 12px 20px' : '16px 20px', gap: '10px' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
               <span style={{ fontSize: '13px', fontWeight: '600', color: 'var(--text-primary)' }}>
                 {resumes.find(resume => resume.id === activePreview)?.name || '预览'}
@@ -580,7 +614,8 @@ const ResumeManager: React.FC = () => {
             </div>
             <div style={{
               flex: 1, minHeight: 0, display: 'flex', overflow: 'hidden',
-              borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)', boxShadow: 'var(--shadow-sm)'
+              borderRadius: 'var(--radius-md)', border: '1px solid var(--border-subtle)', boxShadow: 'var(--shadow-sm)',
+              ...(mobile ? { flex: 'none', height: '68vh', minHeight: '420px' } : null)
             }}>
               <PdfFrame resumeId={activePreview} empty="上传简历后在这里预览" />
             </div>
@@ -588,7 +623,7 @@ const ResumeManager: React.FC = () => {
         </div>
         )
       ) : (
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0, ...(mobile ? { overflowY: 'auto' } : null) }}>
           {(dragging || saving) && (
             <div style={{ padding: '10px 20px 0' }}>
               <div style={dropHintStyle}>
@@ -597,13 +632,13 @@ const ResumeManager: React.FC = () => {
             </div>
           )}
           <div style={{
-            display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1px',
+            display: 'grid', gridTemplateColumns: mobile ? '1fr' : '1fr 1fr', gap: '1px', flexShrink: 0,
             background: 'var(--border-subtle)', borderBottom: '1px solid var(--border-subtle)'
           }}>
             {([['left', compareLeft, compareRight], ['right', compareRight, compareLeft]] as Array<[Side, string | null, string | null]>).map(([side, value, otherValue]) => (
-              <div key={side} style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 20px', background: 'var(--bg-secondary)' }}>
+              <div key={side} style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: mobile ? '10px 14px' : '10px 20px', background: 'var(--bg-secondary)' }}>
                 <span className="eyebrow" style={{ flexShrink: 0 }}>{side === 'left' ? '左侧' : '右侧'}</span>
-                <div style={{ flex: 1, minWidth: 0, maxWidth: '260px' }}>
+                <div style={{ flex: 1, minWidth: 0, maxWidth: mobile ? 'none' : '260px' }}>
                   <Select
                     value={value ?? ''}
                     compact
@@ -626,7 +661,10 @@ const ResumeManager: React.FC = () => {
             ))}
           </div>
 
-          <div style={{ flex: 1, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1px', background: 'var(--border-subtle)', minHeight: 0 }}>
+          <div style={{
+            display: 'grid', gap: '1px', background: 'var(--border-subtle)', minHeight: 0,
+            ...(mobile ? { flex: 'none', gridTemplateColumns: '1fr', gridAutoRows: '64vh' } : { flex: 1, gridTemplateColumns: '1fr 1fr' })
+          }}>
             <div style={{ display: 'flex', minHeight: 0, background: 'var(--bg-sunken)' }}>
               <PdfFrame resumeId={compareLeft} empty="选择左侧简历" />
             </div>

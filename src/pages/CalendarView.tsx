@@ -10,6 +10,7 @@ import Icon from '../components/Icon';
 import TodoModal from '../components/TodoModal';
 import { useDayTick } from '../hooks/useDayTick';
 import { useRememberedState } from '../hooks/useViewMemory';
+import { useIsMobile } from '../hooks/useMediaQuery';
 
 type ViewMode = 'week' | 'month' | 'year';
 
@@ -169,6 +170,8 @@ const EventChip: React.FC<{ event: CalendarEvent; faded?: boolean; conflict?: bo
 
 const CalendarView: React.FC = () => {
   const navigate = useNavigate();
+  const mobile = useIsMobile();
+  const dayPanelHeadRef = useRef<HTMLDivElement>(null);
   useDayTick();
 
   const [applications, setApplications] = useState<Application[]>(applicationStore.getApplications());
@@ -338,6 +341,10 @@ const CalendarView: React.FC = () => {
     if (!cell.allowed) return;
     setSelectedDate(cell.key);
     setVisibleMonth(monthStart(cell.date));
+    // On a phone the day's list sits below the grid; bring its heading into view after a tap.
+    if (mobile) {
+      requestAnimationFrame(() => dayPanelHeadRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
+    }
   };
 
   const openCreate = (dateKey: string) => {
@@ -354,21 +361,21 @@ const CalendarView: React.FC = () => {
     inYearRange(new Date(selectedDateObj.getFullYear(), selectedDateObj.getMonth(), selectedDateObj.getDate() + delta * 7));
 
   const arrowStyle = (enabled: boolean): React.CSSProperties => ({
-    width: '30px', height: '30px', display: 'flex', alignItems: 'center', justifyContent: 'center',
+    width: mobile ? '40px' : '30px', height: mobile ? '40px' : '30px', display: 'flex', alignItems: 'center', justifyContent: 'center',
     borderRadius: '50%', border: '1px solid var(--border-default)', background: 'var(--bg-secondary)',
     color: 'var(--text-secondary)', cursor: enabled ? 'pointer' : 'not-allowed',
     transition: 'all 0.15s', padding: 0, opacity: enabled ? 1 : 0.4
   });
 
   const pillStyle: React.CSSProperties = {
-    padding: '6px 14px', borderRadius: '20px', fontSize: '13px', fontWeight: '600',
+    padding: mobile ? '9px 16px' : '6px 14px', borderRadius: '20px', fontSize: '13px', fontWeight: '600',
     border: '1px solid var(--border-default)', background: 'var(--bg-secondary)',
     color: 'var(--text-secondary)', cursor: 'pointer', transition: 'all 0.15s'
   };
 
   const addStyle: React.CSSProperties = {
     display: 'inline-flex', alignItems: 'center', gap: '4px',
-    padding: '4px 10px', borderRadius: '20px', fontSize: '12px', fontWeight: '600',
+    padding: mobile ? '9px 14px' : '4px 10px', borderRadius: '20px', fontSize: mobile ? '13px' : '12px', fontWeight: '600',
     border: '1px solid var(--border-default)', background: 'var(--bg-secondary)',
     color: noApplications ? 'var(--text-faint)' : 'var(--accent-ink)',
     cursor: noApplications ? 'not-allowed' : 'pointer', transition: 'all 0.15s'
@@ -473,8 +480,8 @@ const CalendarView: React.FC = () => {
           <button
             onClick={() => navigate(`/application/${event.application.id}`)}
             style={{
-              marginTop: '6px', padding: 0, background: 'none', border: 'none',
-              fontSize: '11.5px', fontWeight: '600', color: 'var(--text-muted)', cursor: 'pointer'
+              marginTop: '6px', padding: mobile ? '8px 0 2px' : 0, background: 'none', border: 'none',
+              fontSize: mobile ? '13px' : '11.5px', fontWeight: '600', color: 'var(--text-muted)', cursor: 'pointer'
             }}
             onMouseEnter={e => { e.currentTarget.style.color = 'var(--accent-ink)'; }}
             onMouseLeave={e => { e.currentTarget.style.color = 'var(--text-muted)'; }}
@@ -554,7 +561,7 @@ const CalendarView: React.FC = () => {
         onMouseEnter={() => setHoverKey(cell.key)}
         onMouseLeave={() => setHoverKey(current => (current === cell.key ? null : current))}
         style={{
-          position: 'relative', minHeight: `${MIN_CELL_HEIGHT}px`, padding: '5px 7px 6px',
+          position: 'relative', minHeight: mobile ? '50px' : `${MIN_CELL_HEIGHT}px`, padding: mobile ? '6px 2px 5px' : '5px 7px 6px',
           cursor: cell.allowed ? 'pointer' : 'default',
           display: 'flex', flexDirection: 'column', gap: '2px', overflow: 'hidden',
           borderRight: column < 6 ? '1px solid var(--border-subtle)' : 'none',
@@ -570,8 +577,8 @@ const CalendarView: React.FC = () => {
           )}
           <span className="num" style={{
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            width: '22px', height: '22px', borderRadius: '50%',
-            fontSize: '13px', fontWeight: isToday || isSelected ? '700' : '500',
+            width: mobile ? '28px' : '22px', height: mobile ? '28px' : '22px', borderRadius: '50%',
+            fontSize: mobile ? '14px' : '13px', fontWeight: isToday || isSelected ? '700' : '500',
             background: isToday ? 'var(--accent)' : 'transparent',
             color: isToday ? '#ffffff'
               : isSelected ? 'var(--accent-ink)'
@@ -579,7 +586,7 @@ const CalendarView: React.FC = () => {
           }}>
             {cell.date.getDate()}
           </span>
-          {cell.allowed && isHovered && !noApplications && (
+          {!mobile && cell.allowed && isHovered && !noApplications && (
             <button
               tabIndex={-1}
               aria-label={`在 ${cell.date.getMonth() + 1} 月 ${cell.date.getDate()} 日添加环节`}
@@ -599,27 +606,52 @@ const CalendarView: React.FC = () => {
           )}
         </div>
 
-        {ordered.slice(0, visibleCount).map(event => (
-          <EventChip key={event.id} event={event} faded={!cell.inMonth} conflict={!!conflictOf(event)} />
-        ))}
+        {mobile ? (
+          ordered.length > 0 && (
+            <div aria-hidden="true" style={{
+              display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '3px', marginTop: '3px',
+              opacity: cell.inMonth ? 1 : 0.45
+            }}>
+              {ordered.slice(0, 3).map(event => (
+                <span key={event.id} style={{
+                  width: '6px', height: '6px', borderRadius: '50%',
+                  ...(event.kind === 'todo'
+                    ? { background: toneOf(event).hex }
+                    : { background: 'transparent', border: '1.5px solid var(--text-faint)' })
+                }} />
+              ))}
+              {ordered.length > 3 && <span className="num" style={{ fontSize: '11px', lineHeight: 1, color: 'var(--text-muted)' }}>+</span>}
+            </div>
+          )
+        ) : (
+          <>
+            {ordered.slice(0, visibleCount).map(event => (
+              <EventChip key={event.id} event={event} faded={!cell.inMonth} conflict={!!conflictOf(event)} />
+            ))}
 
-        {overflow > 0 && (
-          <span style={{ fontSize: '11px', lineHeight: '14px', color: 'var(--text-muted)', paddingLeft: '6px' }}>
-            还有 {overflow} 项
-          </span>
+            {overflow > 0 && (
+              <span style={{ fontSize: '11px', lineHeight: '14px', color: 'var(--text-muted)', paddingLeft: '6px' }}>
+                还有 {overflow} 项
+              </span>
+            )}
+          </>
         )}
       </div>
     );
   };
 
   return (
-    <div className="fade-in" style={{ flex: 1, display: 'flex', minHeight: 0, background: 'var(--bg-primary)' }}>
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, minHeight: 0 }}>
+    <div className="fade-in" style={mobile
+      ? { flex: 1, minHeight: 0, overflowY: 'auto', background: 'var(--bg-primary)' }
+      : { flex: 1, display: 'flex', minHeight: 0, background: 'var(--bg-primary)' }}
+    >
+      <div style={mobile ? undefined : { flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, minHeight: 0 }}>
         <div style={{
-          display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', flexShrink: 0,
-          padding: '20px 28px 16px', background: 'var(--bg-secondary)', borderBottom: '1px solid var(--border-subtle)'
+          display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: mobile ? '12px' : '16px', flexShrink: 0,
+          flexWrap: mobile ? 'wrap' : 'nowrap',
+          padding: mobile ? '14px 14px 12px' : '20px 28px 16px', background: 'var(--bg-secondary)', borderBottom: '1px solid var(--border-subtle)'
         }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', ...(mobile ? { flex: '1 1 100%', minWidth: 0 } : null) }}>
             <span style={{
               display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
               width: '38px', height: '38px', borderRadius: '11px',
@@ -627,7 +659,7 @@ const CalendarView: React.FC = () => {
             }}>
               <Icon name="calendar" size={19} strokeWidth={2} />
             </span>
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: '9px' }}>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: '9px', flexWrap: mobile ? 'wrap' : 'nowrap' }}>
               <h1 style={{ fontSize: '22px', fontWeight: '700', color: 'var(--text-primary)', letterSpacing: '-0.03em', whiteSpace: 'nowrap' }}>
                 {title}
               </h1>
@@ -646,14 +678,14 @@ const CalendarView: React.FC = () => {
             </div>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
-            <div style={{ display: 'flex', gap: '4px', padding: '3px', borderRadius: '20px', background: 'var(--bg-sunken)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0, ...(mobile ? { flex: '1 1 100%' } : null) }}>
+            <div style={{ display: 'flex', gap: '4px', padding: '3px', borderRadius: '20px', background: 'var(--bg-sunken)', ...(mobile ? { flex: 1 } : null) }}>
               {(['week', 'month', 'year'] as const).map(item => (
                 <button
                   key={item}
                   onClick={() => setView(item)}
                   style={{
-                    padding: '5px 13px', borderRadius: '20px', fontSize: '12.5px', fontWeight: '600',
+                    padding: mobile ? '9px 0' : '5px 13px', flex: mobile ? 1 : undefined, borderRadius: '20px', fontSize: '12.5px', fontWeight: '600',
                     border: 'none', cursor: 'pointer', transition: 'all 0.15s', whiteSpace: 'nowrap',
                     background: view === item ? 'var(--bg-secondary)' : 'transparent',
                     color: view === item ? 'var(--accent-ink)' : 'var(--text-muted)',
@@ -673,7 +705,7 @@ const CalendarView: React.FC = () => {
                     onClick={() => setYearInView(item)}
                     className="num"
                     style={{
-                      padding: '6px 15px', borderRadius: '20px', fontSize: '13px', fontWeight: '700',
+                      padding: mobile ? '9px 15px' : '6px 15px', borderRadius: '20px', fontSize: '13px', fontWeight: '700',
                       border: '1px solid', borderColor: yearInView === item ? 'transparent' : 'var(--border-default)',
                       background: yearInView === item ? 'var(--accent-gradient)' : 'var(--bg-secondary)',
                       color: yearInView === item ? '#ffffff' : 'var(--text-secondary)',
@@ -732,7 +764,7 @@ const CalendarView: React.FC = () => {
         </div>
 
         {view === 'month' && (
-          <div style={{ flex: 1, padding: '16px 24px 24px', minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+          <div style={{ flex: 1, padding: mobile ? '12px 12px 8px' : '16px 24px 24px', minHeight: 0, display: 'flex', flexDirection: 'column' }}>
             <div style={{
               flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0,
               background: 'var(--bg-card)', border: '1px solid var(--border-subtle)',
@@ -755,7 +787,7 @@ const CalendarView: React.FC = () => {
                 aria-label="月历"
                 style={{
                   flex: 1, display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)',
-                  gridAutoRows: `minmax(${MIN_CELL_HEIGHT}px, 1fr)`, minHeight: 0, overflowY: 'auto'
+                  gridAutoRows: `minmax(${mobile ? 50 : MIN_CELL_HEIGHT}px, 1fr)`, minHeight: 0, overflowY: 'auto'
                 }}
               >
                 {Array.from({ length: GRID_WEEKS }, (_, row) => (
@@ -769,7 +801,7 @@ const CalendarView: React.FC = () => {
         )}
 
         {view === 'week' && (
-          <div style={{ flex: 1, padding: '16px 24px 24px', minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+          <div style={{ flex: 1, padding: mobile ? '12px 12px 8px' : '16px 24px 24px', minHeight: 0, display: 'flex', flexDirection: 'column' }}>
             <div style={{
               flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0,
               background: 'var(--bg-card)', border: '1px solid var(--border-subtle)',
@@ -817,7 +849,7 @@ const CalendarView: React.FC = () => {
                 })}
               </div>
 
-              <div style={{ flex: 1, display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', minHeight: 0 }}>
+              <div style={{ flex: 1, display: mobile ? 'none' : 'grid', gridTemplateColumns: 'repeat(7, 1fr)', minHeight: 0 }}>
                 {weekCells.map((cell, index) => {
                   const bucket = dayAt(cell.key);
                   return (
@@ -855,8 +887,8 @@ const CalendarView: React.FC = () => {
         )}
 
         {view === 'year' && (
-          <div style={{ flex: 1, padding: '16px 24px 24px', overflowY: 'auto' }}>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: '12px' }}>
+          <div style={{ flex: 1, padding: mobile ? '12px' : '16px 24px 24px', overflowY: 'auto' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: mobile ? 'repeat(2, minmax(0, 1fr))' : 'repeat(4, minmax(0, 1fr))', gap: '12px' }}>
               {MONTH_LABELS.map((label, index) => {
                 const totals = monthTotals[index];
                 const isCurrent = index === today.getMonth() && yearInView === today.getFullYear();
@@ -907,12 +939,15 @@ const CalendarView: React.FC = () => {
         )}
       </div>
 
-      {view !== 'week' && (
-      <aside style={{
+      {(mobile ? view !== 'year' : view !== 'week') && (
+      <aside style={mobile ? {
+        margin: '4px 12px 20px', display: 'flex', flexDirection: 'column', overflow: 'hidden',
+        background: 'var(--bg-secondary)', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-xl)'
+      } : {
         width: '300px', flexShrink: 0, display: 'flex', flexDirection: 'column',
         background: 'var(--bg-secondary)', borderLeft: '1px solid var(--border-subtle)'
       }}>
-        <div style={{ padding: '18px 22px 15px', borderBottom: '1px solid var(--border-subtle)' }}>
+        <div ref={dayPanelHeadRef} style={{ padding: mobile ? '16px' : '18px 22px 15px', borderBottom: '1px solid var(--border-subtle)' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
             <h2 style={{ fontSize: '15px', fontWeight: '700', color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>
               {selectedDateObj.getMonth() + 1} 月 {selectedDateObj.getDate()} 日
@@ -945,9 +980,9 @@ const CalendarView: React.FC = () => {
           </button>
         </div>
 
-        <div style={{ flex: 1, overflowY: 'auto', padding: '14px 18px 20px' }}>
+        <div style={mobile ? { padding: '12px 12px 16px' } : { flex: 1, overflowY: 'auto', padding: '14px 18px 20px' }}>
           {selectedIsEmpty ? (
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', gap: '6px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: mobile ? 'auto' : '100%', padding: mobile ? '24px 0' : 0, gap: '6px' }}>
               <p style={{ color: 'var(--text-secondary)', fontSize: '13.5px', fontWeight: '500' }}>这天没有安排</p>
               <p style={{ color: 'var(--text-muted)', fontSize: '12px' }}>
                 {noApplications ? '先记录一条投递，再安排测评、笔试或面试' : '在这一天添加测评、笔试或面试'}

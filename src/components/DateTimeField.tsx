@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { panelStyle, triggerStyle, usePopover } from './Popover';
+import { panelStyle, triggerStyle, usePopover, isPhone, SheetBackdrop } from './Popover';
 
 const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
 const MONTH_LABEL = (year: number, month: number) => `${year} 年 ${month + 1} 月`;
@@ -103,6 +103,7 @@ export const DateField: React.FC<DateFieldProps> = ({ value, onChange, placehold
         onClick={() => setOpen(current => !current)}
         aria-haspopup="dialog"
         aria-expanded={open}
+        className="field-trigger"
         style={triggerStyle(open, invalid)}
       >
         <span className={selected ? 'num' : undefined} style={{ color: selected ? 'var(--text-primary)' : 'var(--text-faint)' }}>
@@ -112,15 +113,17 @@ export const DateField: React.FC<DateFieldProps> = ({ value, onChange, placehold
       </button>
 
       {open && rect && createPortal(
+        <>
+        <SheetBackdrop />
         <div ref={panelRef} role="dialog" aria-label="选择日期" style={panelStyle(rect, 268, 300)}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-            <button type="button" onClick={() => setVisible(current => shiftMonth(current, -1))} style={navButtonStyle} aria-label="上个月">
+            <button type="button" onClick={() => setVisible(current => shiftMonth(current, -1))} style={navButtonStyle} aria-label="上个月" className="cal-nav">
               <Chevron direction="left" />
             </button>
             <span className="num" style={{ fontSize: '13px', fontWeight: '700', color: 'var(--text-primary)', letterSpacing: '-0.01em' }}>
               {MONTH_LABEL(visible.getFullYear(), visible.getMonth())}
             </span>
-            <button type="button" onClick={() => setVisible(current => shiftMonth(current, 1))} style={navButtonStyle} aria-label="下个月">
+            <button type="button" onClick={() => setVisible(current => shiftMonth(current, 1))} style={navButtonStyle} aria-label="下个月" className="cal-nav">
               <Chevron direction="right" />
             </button>
           </div>
@@ -149,7 +152,7 @@ export const DateField: React.FC<DateFieldProps> = ({ value, onChange, placehold
                   type="button"
                   disabled={disabled}
                   onClick={() => pick(date)}
-                  className="num"
+                  className="num cal-day"
                   style={{
                     height: '30px', borderRadius: '8px', border: 'none', padding: 0,
                     fontSize: '12.5px',
@@ -190,6 +193,7 @@ export const DateField: React.FC<DateFieldProps> = ({ value, onChange, placehold
                 <button
                   key={shortcut.label}
                   type="button"
+                  className="cal-chip"
                   onClick={() => { if (!blocked(shortcut.value)) { onChange(shortcut.value); setOpen(false); } }}
                   style={{
                     padding: '3px 10px', borderRadius: '20px', fontSize: '12px', fontWeight: '500',
@@ -204,7 +208,8 @@ export const DateField: React.FC<DateFieldProps> = ({ value, onChange, placehold
               ))}
             </div>
           )}
-        </div>,
+        </div>
+        </>,
         document.body
       )}
     </>
@@ -250,7 +255,7 @@ export const TimeField: React.FC<TimeFieldProps> = ({ value, onChange, placehold
   const set = (nextHour: string, nextMinute: string) => onChange(`${nextHour}:${nextMinute}`);
 
   const columnStyle: React.CSSProperties = {
-    maxHeight: '186px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '2px', paddingRight: '2px'
+    maxHeight: isPhone() ? '38vh' : '186px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '2px', paddingRight: '2px'
   };
 
   const optionStyle = (active: boolean): React.CSSProperties => ({
@@ -274,6 +279,7 @@ export const TimeField: React.FC<TimeFieldProps> = ({ value, onChange, placehold
         onClick={() => setOpen(current => !current)}
         aria-haspopup="dialog"
         aria-expanded={open}
+        className="field-trigger"
         style={triggerStyle(open, invalid)}
       >
         <span className={value && !isAny ? 'num' : undefined} style={{ color: value ? 'var(--text-primary)' : 'var(--text-faint)' }}>
@@ -283,10 +289,13 @@ export const TimeField: React.FC<TimeFieldProps> = ({ value, onChange, placehold
       </button>
 
       {open && rect && createPortal(
+        <>
+        <SheetBackdrop />
         <div ref={panelRef} role="dialog" aria-label="选择时间" style={panelStyle(rect, 172, allowAny ? 282 : 244)}>
           {allowAny && (
             <button
               type="button"
+              className="sheet-btn"
               onClick={() => { onChange(ANY_TIME); setOpen(false); }}
               style={{
                 width: '100%', marginBottom: '8px', padding: '6px 0', borderRadius: '8px',
@@ -306,7 +315,7 @@ export const TimeField: React.FC<TimeFieldProps> = ({ value, onChange, placehold
                 {HOURS.map(item => {
                   const active = item === hour;
                   return (
-                    <button key={item} type="button" data-active={active ? '1' : '0'} className="num"
+                    <button key={item} type="button" data-active={active ? '1' : '0'} className="num time-opt"
                       onClick={() => set(item, minute || '00')}
                       style={optionStyle(active)}
                       onMouseEnter={event => hover(event, active, true)}
@@ -323,7 +332,7 @@ export const TimeField: React.FC<TimeFieldProps> = ({ value, onChange, placehold
                 {MINUTES.map(item => {
                   const active = item === minute;
                   return (
-                    <button key={item} type="button" className="num"
+                    <button key={item} type="button" className="num time-opt"
                       onClick={() => set(hour || '10', item)}
                       style={optionStyle(active)}
                       onMouseEnter={event => hover(event, active, true)}
@@ -337,6 +346,7 @@ export const TimeField: React.FC<TimeFieldProps> = ({ value, onChange, placehold
           </div>
           <button
             type="button"
+            className="sheet-btn"
             onClick={close}
             style={{
               width: '100%', marginTop: '10px', padding: '7px 0', borderRadius: 'var(--radius-sm)',
@@ -346,7 +356,8 @@ export const TimeField: React.FC<TimeFieldProps> = ({ value, onChange, placehold
           >
             完成
           </button>
-        </div>,
+        </div>
+        </>,
         document.body
       )}
     </>

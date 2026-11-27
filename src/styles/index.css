@@ -190,6 +190,272 @@ select option {
   to { opacity: 1; transform: scale(1) translateY(0); }
 }
 
+/* Filter chips: one swipeable line on phones instead of rows that eat the screen. */
+@media (max-width: 767px) {
+  .chip-row {
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    margin: 0 -14px;
+    padding: 2px 14px;
+    scrollbar-width: none;
+  }
+
+  .chip-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .chip-row > * {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .chip-row > button {
+    padding: 8px 14px !important;
+    font-size: 13.5px !important;
+  }
+}
+
+/* Pickers (select, date, time) open as bottom sheets on phones, so their parts need thumb-sized targets. */
+@media (max-width: 767px) {
+  .field-trigger {
+    padding: 11px 12px !important;
+    font-size: 15px !important;
+    min-height: 44px;
+  }
+
+  .field-option {
+    padding: 13px 12px !important;
+    font-size: 15px !important;
+  }
+
+  .cal-day {
+    height: 42px !important;
+    font-size: 15px !important;
+  }
+
+  .cal-nav {
+    width: 42px !important;
+    height: 42px !important;
+  }
+
+  .cal-chip {
+    padding: 10px 16px !important;
+    font-size: 14px !important;
+  }
+
+  .time-opt {
+    padding: 12px 0 !important;
+    font-size: 16px !important;
+  }
+
+  .sheet-btn {
+    padding: 13px 0 !important;
+    font-size: 15px !important;
+  }
+
+  /* Dialogs: a sheet pinned to the bottom, one field per row. */
+  .modal-root {
+    padding: 0 !important;
+    align-items: flex-end !important;
+  }
+
+  .modal-card {
+    max-width: none !important;
+    border-bottom-left-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 8px);
+    max-height: calc(100dvh - 8px);
+  }
+
+  .modal-card > form {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  .modal-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none !important;
+    padding: 16px !important;
+  }
+
+  .modal-footer {
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom)) !important;
+  }
+
+  .modal-footer button {
+    padding: 12px 20px !important;
+    font-size: 15px !important;
+  }
+
+  .modal-close {
+    width: 40px !important;
+    height: 40px !important;
+  }
+
+  .form-grid-2 {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* Keeps a small control's look but gives fingers a 44px target around it. */
+.touch-hit {
+  position: relative;
+}
+
+.touch-hit::after {
+  content: '';
+  position: absolute;
+  inset: -12px;
+}
+
+/* ---- App shell: sidebar beside the page on wide screens, stacked on phones ---- */
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+button, a, [role="button"] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 100dvh follows the visible area of mobile Safari; 100vh is the fallback. */
+.app-shell {
+  display: flex;
+  height: 100vh;
+  height: 100dvh;
+  background: var(--bg-primary);
+  overflow: hidden;
+}
+
+.app-main {
+  order: 1;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+}
+
+@media (max-width: 767px) {
+  .app-shell {
+    flex-direction: column;
+  }
+}
+
+/* iOS Safari zooms the page when a focused field is under 16px, and never zooms back. That includes
+   an iPhone held sideways and an iPad, which keep the wide layout, so this follows the touch screen. */
+@media (max-width: 767px), (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+.m-topbar {
+  order: 0;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  height: 56px;
+  padding: 0 14px;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.m-btn {
+  height: 40px;
+  padding: 0 14px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.m-btn-ghost {
+  border: 1px solid var(--border-default);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+}
+
+.m-btn-primary {
+  border: none;
+  background: var(--accent-gradient);
+  color: #ffffff;
+  box-shadow: var(--shadow-glow);
+}
+
+.m-tabbar {
+  order: 2;
+  flex-shrink: 0;
+  display: flex;
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border-subtle);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.m-tab {
+  flex: 1;
+  min-width: 0;
+  height: 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  text-decoration: none;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.m-tab.active {
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.m-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  display: flex;
+  align-items: flex-end;
+  background: rgba(20, 23, 43, 0.45);
+}
+
+.m-sheet {
+  width: 100%;
+  max-height: 88vh;
+  max-height: 88dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--bg-primary);
+  border-radius: 22px 22px 0 0;
+  padding: 8px 16px calc(20px + env(safe-area-inset-bottom));
+  animation: sheetUp 0.26s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.m-sheet-grabber {
+  width: 38px;
+  height: 4px;
+  margin: 0 auto 6px;
+  border-radius: 2px;
+  background: var(--border-strong);
+}
+
+@keyframes sheetUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
